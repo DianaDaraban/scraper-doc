@@ -143,7 +143,7 @@ def _is_template_checkout() -> bool:
 
 def test_commit_checklist_exists():
     if _is_template_checkout():
-        pytest.skip("this is the template itself -- COMMIT_CHECKLIST.md lives at the monorepo root, not here")
+        pytest.skip("this is the template itself")
     assert (ROOT / COMMIT_CHECKLIST_FILE).exists(), f"Missing {COMMIT_CHECKLIST_FILE}"
 
 
