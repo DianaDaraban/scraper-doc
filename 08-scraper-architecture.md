@@ -1,5 +1,7 @@
 # 08 — Scraper Architecture
 
+> **Note:** a single model that replaces the layouts below is proposed in [21 — Unified scraper model](21-unified-scraper-model.md).
+
 ## Where scrapers live
 
 New scrapers are created in the [**peviitor-scrapers**](https://github.com/peviitor-scrapers) organization. The repo belongs to the organization, not to the volunteer who wrote it, so the scraper can be maintained if that volunteer steps away.

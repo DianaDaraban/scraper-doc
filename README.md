@@ -30,6 +30,8 @@ New scrapers belong in the [peviitor-scrapers](https://github.com/peviitor-scrap
 | 17 | [Scraper examples](17-scraper-examples.md) |
 | 18 | [Components of a scraper repository](18-scraper-components.md) |
 | 19 | [Questions and answers](19-questions-and-answers.md) |
+| 20 | [Performance and reliability](20-performance-and-reliability.md) |
+| 21 | [Unified scraper model (proposal)](21-unified-scraper-model.md) |
 
 If you are in a hurry, read [00 — Introduction](00-introduction.md), [02 — Data model](02-data-model.md), [09 — Source of truth](09-source-of-truth.md), [13 — Testing and verification](13-testing-verification.md), and [16 — GDPR](16-gdpr-data-minimization.md).
 

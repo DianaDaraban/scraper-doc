@@ -1,5 +1,7 @@
 # 18 — Components of a Scraper Repository
 
+> **Note:** a single model that replaces the layouts below is proposed in [21 — Unified scraper model](21-unified-scraper-model.md).
+
 Based on the [peviitor-scrapers organization README](https://github.com/peviitor-scrapers/.github/blob/main/profile/README.md) and the [EPAM Node.js reference scraper](https://github.com/sebiboga/epam-systems-international-srl-nodejs-scraper).
 
 New scrapers should be created in the [peviitor-scrapers](https://github.com/peviitor-scrapers) organization. The EPAM repo is linked as a technical reference; it is not the ownership model for new work.

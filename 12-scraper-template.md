@@ -1,5 +1,7 @@
 # 12 — Scraper Template
 
+> **Note:** a single model that replaces the layouts below is proposed in [21 — Unified scraper model](21-unified-scraper-model.md).
+
 Copy this structure when starting a new company scraper. Fill in the parts marked `# TODO`.
 
 ```text
