@@ -31,14 +31,3 @@ The [question issue template](https://github.com/peviitor-ro/scraper-doc/issues/
 ## Private and security matters
 
 Do **not** open a public issue for security problems, leaked credentials, or anything involving personal data. Use [SECURITY.md](SECURITY.md) instead. If you are unsure whether a question is sensitive, use the private contact options there.
-
-## Open questions from the unified model (chapter 21)
-
-1. **Platform sources.** May an individual scraper read a company's page on eJobs/BestJobs when the
-   general scraper missed the company? How does this fit [09 — Source of truth](09-source-of-truth.md),
-   and how are duplicates with the general scrapers avoided?
-2. **Platform terms.** Are the terms of use and robots.txt of these platforms checked, and by whom?
-3. **180-day rule.** Generation-1 scrapers dropped jobs older than 180 days. Pages without a date make
-   every job look new, so chapter 21 drops the rule. Should it stay anywhere?
-4. **`scraperFile` for general scrapers.** Which general scraper uploads which platform's jobs, and
-   which value goes into `scraperFile` for each?

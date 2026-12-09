@@ -17,7 +17,6 @@ MAX_TITLE_LEN = 200
 _HTML_TAG = re.compile(r"<[a-z][\s\S]*>", re.I)
 # a "-" that starts the string or follows whitespace / "(" / ":" is a real
 # negative sign; a "-" between two digits ("5000-8000") is a range separator.
-_NEGATIVE = re.compile(r"(?:^|[\s(:])-\s*\d")
 
 
 class CanaryError(RuntimeError):
@@ -61,8 +60,6 @@ def validate_job(job: object) -> tuple[bool, list[str]]:
     if salary is not None:
         if not isinstance(salary, str):
             errors.append("salary is not a string")
-        elif _NEGATIVE.search(salary):
-            errors.append(f"salary has a negative amount: {salary}")
 
     return (len(errors) == 0), errors
 

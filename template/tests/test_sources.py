@@ -1,15 +1,14 @@
-"""The unified model: sources, their contract, how run() combines them, the location rule."""
+"""The unified model: sources, their contract, how run() combines them, location and salary."""
 
 from datetime import date
 
 import pytest
 
-from scraper import anofm, api, company as company_validation, job_validator, main, sources
+from scraper import api, company as company_validation, job_validator, main, sources
 from scraper.validate import CanaryError
 
 CAREERS = "https://firma.example.ro/cariere/"
-REAL_FETCH_JOBS = anofm.fetch_jobs  # captured before the conftest fixture replaces it
-ANOFM_URL = anofm.JOB_URL
+PERSISTENT = "https://firma.example.ro/alatura-te"
 
 
 class FakeResp:
@@ -56,77 +55,20 @@ def test_persistent_http_error_is_an_error(monkeypatch):
         sources.persistent_jobs({"url": "https://x.ro/e", "roles": ROLES})
 
 
-# ---------- platform ----------
-
-SEL = {"jobArticle": [".job"], "jobTitle": ["h2"], "jobMeta": ["p"]}
-
-
-def test_platform_page_of_another_company_is_refused(monkeypatch):
-    monkeypatch.setitem(sources.company, "brand", "AGROTEX")
-    page(monkeypatch, "<h1>Alta Firma</h1><div class='job'><h2><a href='/j/1'>Sofer</a></h2></div>")
-    with pytest.raises(sources.SourceError, match="does not name the company"):
-        sources.platform_jobs({"url": "https://www.ejobs.ro/company/x/1", "selectors": SEL})
-
-
-def test_platform_empty_marker_means_zero_jobs(monkeypatch):
-    monkeypatch.setitem(sources.company, "brand", "AGROTEX")
-    page(monkeypatch, "<h1>Agrotex</h1><p>Nu are joburi active momentan</p>")
-    spec = {"url": "https://www.ejobs.ro/company/x/1", "selectors": SEL, "emptyMarker": "nu are joburi active"}
-    assert sources.platform_jobs(spec) == []
-
-
-def test_platform_without_cards_or_marker_is_an_error(monkeypatch):
-    monkeypatch.setitem(sources.company, "brand", "AGROTEX")
-    page(monkeypatch, "<h1>Agrotex</h1><p>layout nou</p>")
-    with pytest.raises(sources.SourceError):
-        sources.platform_jobs({"url": "https://www.ejobs.ro/company/x/1", "selectors": SEL})
-
-
-# ---------- anofm ----------
-
-ROW = {"id": 3313947, "employer_tax_code": "27759232", "occupation": "MUNCITOR NECALIFICAT",
-       "address_locality_name": "Prahova > MANECIU > MANECIU-UNGURENI", "work_regime_id": 1,
-       "job_expiry_date": "2027-03-20", "contact_name": "X", "contact_email": "x@y.ro", "contact_phone": "07"}
-
-
-def test_anofm_row_becomes_a_job_without_personal_data():
-    [job] = anofm.to_jobs([ROW], "27759232", date(2026, 12, 8))
-    assert job == {"url": f"{ANOFM_URL}3313947", "title": "MUNCITOR NECALIFICAT", "source": "ANOFM",
-                   "location": ["Maneciu-Ungureni"], "workmode": "on-site", "expirationdate": "2027-03-20"}
-
-
-def test_anofm_expired_and_foreign_rows_are_skipped_and_bucharest_is_normalised():
-    rows = [{**ROW, "job_expiry_date": "2026-01-01"}, {**ROW, "employer_tax_code": "1"},
-            {**ROW, "id": 2, "address_locality_name": "Bucuresti > BUCURESTI SECTORUL 1"}]
-    [job] = anofm.to_jobs(rows, "27759232", date(2026, 12, 8))
-    assert job["location"] == ["București"]
-
-
-def test_anofm_unreadable_answer_raises(monkeypatch):
-    monkeypatch.setattr(anofm.fetch, "get", lambda url, label="": FakeResp("<html>", 200))
-    with pytest.raises(anofm.AnofmError):
-        REAL_FETCH_JOBS("27759232")
-
-
-def test_anofm_empty_rows_is_a_valid_zero(monkeypatch):
-    monkeypatch.setattr(anofm.fetch, "get",
-                        lambda url, label="": FakeResp("", 200, {"statusCode": 200, "rows": [], "total": 0}))
-    assert REAL_FETCH_JOBS("2830353") == []
-
-
-# ---------- location rule ----------
+# ---------- location and salary ----------
 
 def test_location_rule(monkeypatch):
     monkeypatch.setitem(main.scraper, "defaultLocation", ["Oradea"])
-    assert main._location({"location": [], "workmode": "remote"}) is None
+    assert main._location({"location": [], "workmode": "remote"}) == ["România"]
     assert main._location({"location": ["Cluj-Napoca"]}) == ["Cluj-Napoca"]
-    assert main._location({"location": []}) == ["Oradea"]
-    assert main._location({"location": ["Maneciu-Ungureni"], "source": "ANOFM"}) == ["Maneciu-Ungureni"]
+    assert main._location({"location": []}) == ["Oradea"]          # on-site, no city -> seat
+    assert main._location({"location": ["Nowhere"]}) == ["Oradea"]  # unknown place -> seat
 
 
-def test_location_never_falls_back_to_romania(monkeypatch):
-    monkeypatch.setitem(main.scraper, "defaultLocation", [])
-    assert main._location({"location": ["Nowhere"]}) is None
+def test_salary_is_kept_exactly_as_written():
+    for raw in ("1-7300", "1 - 7300 RON", "negociabil"):
+        assert main._to_job_model({"url": "u", "title": "t", "salary": raw}, "1", "A")["salary"] == raw
+    assert "salary" not in main._to_job_model({"url": "u", "title": "t", "salary": "  "}, "1", "A")
 
 
 # ---------- run(): combining sources ----------
@@ -135,7 +77,7 @@ def test_location_never_falls_back_to_romania(monkeypatch):
 def world(monkeypatch, tmp_path):
     """A fake index that remembers uploads, so the post-scrape check sees real state."""
     monkeypatch.chdir(tmp_path)
-    index = {f"{CAREERS}old/", f"{ANOFM_URL}1"}
+    index = {f"{CAREERS}old/", f"{PERSISTENT}#zidar"}
     log = {"upserts": [], "deleted": []}
 
     def upsert(jobs):
@@ -157,61 +99,54 @@ def world(monkeypatch, tmp_path):
                         lambda **kw: {"status": "active", "company": "FIRMA SRL", "cif": "12345678", "address": ""})
     monkeypatch.setitem(main.scraper, "staleJobDeletion", True)
     monkeypatch.setitem(main.scraper, "postScrapeCheck", True)
-    monkeypatch.setitem(main.scraper, "pipeline", [{"type": "careers"}, {"type": "anofm"}])
+    monkeypatch.setitem(main.scraper, "pipeline", [{"type": "careers"}, {"type": "persistent", "url": PERSISTENT,
+                                                                         "roles": ROLES}])
     return log
 
 
-def anofm_returns(monkeypatch, jobs=None, error=None):
-    def fake(cif, today=None):
+def persistent_returns(monkeypatch, jobs=None, error=None):
+    def fake(spec):
         if error:
-            raise anofm.AnofmError(error)
+            raise sources.SourceError(error)
         return jobs or []
-    monkeypatch.setattr(anofm, "fetch_jobs", fake)
+    monkeypatch.setattr(sources, "persistent_jobs", fake)
 
 
 def test_both_sources_work_and_each_deletes_only_its_own_stale_jobs(monkeypatch, world):
     monkeypatch.setattr(main, "scrape_careers", lambda: [{"url": f"{CAREERS}new/", "title": "Sudor"}])
-    anofm_returns(monkeypatch, [{"url": f"{ANOFM_URL}2", "title": "Operator", "source": "ANOFM"}])
+    persistent_returns(monkeypatch, [{"url": f"{PERSISTENT}#operator", "title": "Operator"}])
     assert main.run() == 2
-    assert sorted(world["deleted"]) == sorted([f"{ANOFM_URL}1", f"{CAREERS}old/"])
+    assert sorted(world["deleted"]) == sorted([f"{PERSISTENT}#zidar", f"{CAREERS}old/"])
 
 
-def test_failed_careers_page_still_uploads_anofm_deletes_nothing_of_its_own_and_fails(monkeypatch, world):
+def test_failed_careers_page_still_uploads_the_other_source_deletes_nothing_of_its_own_and_fails(monkeypatch, world):
     monkeypatch.setattr(main, "scrape_careers", lambda: [])  # broken page
-    anofm_returns(monkeypatch, [{"url": f"{ANOFM_URL}2", "title": "Operator", "source": "ANOFM"}])
+    persistent_returns(monkeypatch, [{"url": f"{PERSISTENT}#operator", "title": "Operator"}])
     with pytest.raises(CanaryError, match="careers"):
         main.run()
-    assert world["upserts"][0][0]["url"] == f"{ANOFM_URL}2"
+    assert world["upserts"][0][0]["url"] == f"{PERSISTENT}#operator"
     assert f"{CAREERS}old/" not in world["deleted"]       # the careers source failed: its jobs stay
-    assert world["deleted"] == [f"{ANOFM_URL}1"]           # ANOFM worked: its expired job goes
-
-
-def test_unreadable_anofm_keeps_anofm_jobs_and_uploads_the_careers_jobs(monkeypatch, world):
-    monkeypatch.setattr(main, "scrape_careers", lambda: [{"url": f"{CAREERS}new/", "title": "Sudor"}])
-    anofm_returns(monkeypatch, error="HTTP 502")
-    with pytest.raises(CanaryError, match="anofm"):
-        main.run()
-    assert world["deleted"] == [f"{CAREERS}old/"]
+    assert world["deleted"] == [f"{PERSISTENT}#zidar"]     # the persistent source worked
 
 
 def test_every_source_failing_writes_nothing(monkeypatch, world):
     monkeypatch.setattr(main, "scrape_careers", lambda: [])
-    anofm_returns(monkeypatch, error="down")
+    persistent_returns(monkeypatch, error="page changed")
     with pytest.raises(CanaryError, match="every source failed"):
         main.run()
     assert world["upserts"] == [] and world["deleted"] == []
 
 
-def test_anofm_only_with_zero_postings_is_valid_and_cleans_up(monkeypatch, world):
-    monkeypatch.setitem(main.scraper, "pipeline", [{"type": "anofm"}])
-    anofm_returns(monkeypatch, [])
-    assert main.run() == 0
-    assert world["deleted"] == [f"{ANOFM_URL}1"] and world["upserts"] == []
+def test_platform_sources_are_refused(monkeypatch, world):
+    monkeypatch.setitem(main.scraper, "pipeline", [{"type": "platform", "url": "https://www.ejobs.ro/x"}])
+    with pytest.raises(CanaryError, match="only careers and persistent"):
+        main.run()
+    assert world["upserts"] == [] and world["deleted"] == []
 
 
 def test_post_scrape_check_fails_when_the_index_does_not_show_the_upload(monkeypatch, world):
+    monkeypatch.setitem(main.scraper, "pipeline", [{"type": "careers"}])
     monkeypatch.setattr(main, "scrape_careers", lambda: [{"url": f"{CAREERS}new/", "title": "Sudor"}])
-    anofm_returns(monkeypatch, [])
     monkeypatch.setattr(api, "upsert_jobs", lambda jobs: None)  # API swallowed the upload
     with pytest.raises(RuntimeError, match="post-scrape check"):
         main.run()

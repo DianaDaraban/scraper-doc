@@ -9,7 +9,7 @@ answers.json (the factory writes it; a human can too):
   "website": "https://firma.ro", "career": "https://firma.ro/cariere",
   "city": "București",                       # company seat: on-site jobs without a city get it
   "owner": "peviitor-scrapers", "repo": "firma-srl-python-scraper",
-  "pipeline": [{"type": "careers"}, {"type": "anofm"}],
+  "pipeline": [{"type": "careers"}],
   "careers": {"sitemap": "", "jobUrlPrefix": "", "selectors": {"jobArticle": "", "jobTitle": "", "jobMeta": ""}},
   "staleJobDeletion": true
 }
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
 PLACEHOLDER = re.compile(r"\{\{([A-Z_]+)\}\}")
 KEEP_AS_IS = {"PLACEHOLDER", "TOKEN"}  # used in prose/tests about placeholders themselves
-SOURCE_TYPES = {"careers", "persistent", "platform", "anofm"}
+SOURCE_TYPES = {"careers", "persistent"}  # only the company's own careers pages
 
 
 def slugify(text: str) -> str:
@@ -46,11 +46,12 @@ def check(a: dict) -> list[str]:
     kinds = [s.get("type") for s in a.get("pipeline", [])]
     for k in kinds:
         if k not in SOURCE_TYPES:
-            problems.append(f"unknown source type {k!r}")
+            problems.append(f"unknown source type {k!r}: only the company's own careers pages "
+                            "(careers, persistent) are scraped")
     if "careers" in kinds and not a.get("career"):
         problems.append("a 'careers' source needs 'career' (the careers page URL)")
     for s in a.get("pipeline", []):
-        if s.get("type") in ("persistent", "platform") and not s.get("url"):
+        if s.get("type") == "persistent" and not s.get("url"):
             problems.append(f"a '{s['type']}' source needs 'url'")
         if s.get("type") == "persistent" and not s.get("roles"):
             problems.append("a 'persistent' source needs 'roles'")

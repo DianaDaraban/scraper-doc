@@ -45,8 +45,9 @@ class TestValidateJob:
         assert "location has an empty entry" in validate_job({**GOOD, "location": ["Iași", ""]})[1]
 
     def test_salary_rules(self):
-        assert validate_job({**GOOD, "salary": "5000-8000 RON"})[0] is True   # range, not negative
-        assert any("negative" in e for e in validate_job({**GOOD, "salary": "-2000 RON"})[1])
+        # salary is kept exactly as the page writes it
+        for raw in ("5000-8000 RON", "1-7300", "1 - 7300 RON", "negociabil"):
+            assert validate_job({**GOOD, "salary": raw})[0] is True
         assert "salary is not a string" in validate_job({**GOOD, "salary": 5000})[1]
 
     def test_reports_multiple_errors(self):

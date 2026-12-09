@@ -27,15 +27,6 @@ def fixture_html():
 
 
 @pytest.fixture(autouse=True)
-def anofm_source_uses_the_mockable_search(monkeypatch):
-    """The 'anofm' source calls anofm.fetch_jobs (strict: raises when ANOFM is unreadable).
-    The template's older tests mock main.search_anofm; route the source through it so they keep
-    working and no test reaches the network. tests/test_sources.py tests fetch_jobs itself."""
-    from scraper import anofm, main
-    monkeypatch.setattr(anofm, "fetch_jobs", lambda cif, today=None: main.search_anofm(cif))
-
-
-@pytest.fixture(autouse=True)
 def no_post_scrape_check_in_generic_tests(monkeypatch):
     """The template's generic run() tests fake an index that stays empty after upload.
     tests/test_sources.py turns the post-scrape check back on with a fake index that remembers."""
@@ -45,8 +36,8 @@ def no_post_scrape_check_in_generic_tests(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def generic_tests_use_the_default_pipeline(monkeypatch):
-    """The generic run() tests exercise careers + ANOFM, whatever this company's own
-    config/scraper.json pipeline is (a derived repo may read a persistent page or a platform).
+    """The generic run() tests exercise the careers page, whatever this company's own
+    config/scraper.json pipeline is (a derived repo may read a persistent page).
     tests/test_sources.py and tests/test_config_pipeline.py set or read the real pipeline."""
     from scraper import main, sources
     monkeypatch.setitem(main.scraper, "pipeline", list(sources.DEFAULT_PIPELINE))

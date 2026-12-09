@@ -2,10 +2,11 @@
 
     "pipeline": [
       {"type": "careers"},                                   # own careers page with job cards
-      {"type": "persistent", "url": "...", "roles": [...]},  # page that asks for CVs, roles in its text
-      {"type": "platform", "url": "...", "selectors": {...}},# company page on eJobs/BestJobs... (human decision)
-      {"type": "anofm"}                                      # state employment portal, by CIF
+      {"type": "persistent", "url": "...", "roles": [...]}   # own careers page that asks for CVs
     ]
+
+Only the company's OWN careers pages are scraped. Platforms (ANOFM, eJobs, BestJobs...) are
+the general scrapers' job.
 
 Every source follows ONE contract:
   * returns the list of jobs it found;
@@ -14,7 +15,7 @@ Every source follows ONE contract:
 Every source also owns a URL prefix: stale-job deletion for a source only touches URLs under its
 prefix, and only when that source succeeded in this run.
 
-No "pipeline" key = careers page + ANOFM.
+No "pipeline" key = careers page.
 """
 
 from __future__ import annotations
@@ -26,13 +27,13 @@ from dataclasses import dataclass, field
 
 from bs4 import BeautifulSoup
 
-from . import anofm, fetch
-from .config import company, scraper
-from .parse import parse_listing, slugify
+from . import fetch
+from .config import scraper
+from .parse import slugify
 
 log = logging.getLogger(__name__)
 
-DEFAULT_PIPELINE = [{"type": "careers"}, {"type": "anofm"}]
+DEFAULT_PIPELINE = [{"type": "careers"}]
 
 
 class SourceError(RuntimeError):
@@ -97,40 +98,12 @@ def persistent_jobs(spec: dict) -> list[dict]:
             for r in found]
 
 
-# ---------- platform page ----------
-
-def _company_words() -> list[str]:
-    name = normalize(company.get("brand") or company.get("company") or "")
-    name = re.sub(r"\b(s\.?r\.?l\.?|s\.?a\.?|srl|sa)\b", " ", name)
-    return [w for w in re.findall(r"[a-z0-9]+", name) if len(w) > 2]
-
-
-def platform_jobs(spec: dict) -> list[dict]:
-    """Job cards of the company's page on a platform. Guard: the page must name the company,
-    otherwise it may be another company's listing."""
-    url = spec["url"]
-    html = _get_html(url, "platform")
-    text = page_text(html)
-    missing = [w for w in _company_words() if w not in text]
-    if missing:
-        raise SourceError(f"platform: page does not name the company (missing: {', '.join(missing)})")
-    items = parse_listing(html, spec.get("selectors"))
-    marker = normalize(spec.get("emptyMarker", ""))
-    if not items and marker and marker in text:
-        return []  # the platform itself says the company has no jobs right now
-    if not items:
-        raise SourceError("platform: no job card recognised and no 'no jobs' text found")
-    return [{**i, "source": spec.get("name", "platform")} for i in items]
-
-
 # ---------- runner ----------
 
 def _prefix(spec: dict, careers_prefix: str) -> str:
     kind = spec.get("type", "")
     if kind == "careers":
         return careers_prefix
-    if kind == "anofm":
-        return anofm.JOB_URL
     return spec.get("ownPrefix") or spec.get("url", "")
 
 
@@ -144,14 +117,10 @@ def run_sources(cif: str, careers_runner, careers_prefix: str) -> list[SourceRes
                 jobs = careers_runner()
                 if not jobs and not spec.get("allowEmpty"):
                     raise SourceError("careers: 0 jobs (a broken selector is likelier than no jobs)")
-            elif kind == "anofm":
-                jobs = anofm.fetch_jobs(cif)
             elif kind == "persistent":
                 jobs = persistent_jobs(spec)
-            elif kind == "platform":
-                jobs = platform_jobs(spec)
             else:
-                raise SourceError(f"unknown source type {kind!r}")
+                raise SourceError(f"unknown source type {kind!r} (only careers and persistent)")
             results.append(SourceResult(kind, _prefix(spec, careers_prefix), jobs))
             log.info("source %-10s ok: %d job(s)", kind, len(jobs))
         except Exception as exc:  # noqa: BLE001 - one source must not stop the others
