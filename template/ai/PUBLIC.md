@@ -6,7 +6,6 @@ All scrapers derived from this template **MUST** be **PUBLIC** repositories.
 
 - Peviitor is an open-source platform
 - Job data should be accessible to everyone
-- GitHub Pages requires public repos
 - Transparency builds trust
 
 ## Enforcement

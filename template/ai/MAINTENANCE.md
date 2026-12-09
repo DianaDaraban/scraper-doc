@@ -59,7 +59,6 @@ Ensure docs match reality:
 - `ai/COMPANY_MODEL.md` — schema must match `config/company.json`
 - `ai/JOB_MODEL.md` — schema must match actual job documents
 - `docs/README.md` — must describe the actual docs/ contents
-- `docs/index.html` — branding must say `{{COMPANY_NAME}}`, not the old template
 
 ### 6. Run Full Test Suite
 

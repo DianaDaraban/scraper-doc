@@ -63,8 +63,8 @@ When working on this scraper:
    - location: only Romanian cities allowed
    - company: uppercase
 9. **Upsert to API** — import/update jobs via peviitor API
-10. **Generate docs** — write `docs/jobs.md` + `docs/company.json` for
-    GitHub Pages
+10. **Generate docs** — write `docs/jobs.md` + `docs/company.json`
+    (readable on GitHub; there is no GitHub Pages site)
 11. **Verify URLs** — check existing job URLs still work, delete 404s
     (`scraper/validate_jobs.py`, run manually or via `job-deep-validate.yml`)
 
@@ -131,7 +131,7 @@ upsert_jobs() - API handles duplicate by URL
     │
     ▼
 generate_jobs_markdown() → docs/jobs.md + docs/company.json
-    └── committed to repo by CI → available on GitHub Pages
+    └── committed to repo by CI
 ```
 
 ## File Responsibilities

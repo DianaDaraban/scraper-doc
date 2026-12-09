@@ -14,6 +14,7 @@
 | Salary | Kept exactly as the page writes it (`1-7300` stays `1-7300`). |
 | CIF | 2 to 13 digits. |
 | Age of a job | No age limit (there is no 180-day rule). |
+| GitHub Pages | None. `docs/jobs.md` is readable directly on GitHub. |
 | Base | Self-healing selectors, canary, ANAF validation, live URL checks, dry run by default: kept. |
 
 ## Sources
@@ -80,7 +81,7 @@ CIF …"` zero jobs, `400` invalid CIF. (`/v1/search/` ignores `cif`.)
 2. `python tools/derive.py answers.json ../<repo>` — refuses incomplete answers and leftover placeholders.
 3. In the new folder: `pip install -e ".[dev]"`, `pytest -q`, `python -m scraper.main --dry-run`.
 4. Only after a good dry run: create the public repo in `peviitor-scrapers`, push, set the topics
-   `job-seeker-ro-spider` and `peviitor-ro`, enable GitHub Pages (`main`, `/docs`).
+   `job-seeker-ro-spider` and `peviitor-ro`. No GitHub Pages site.
 
 ## Repository layout
 
@@ -89,7 +90,7 @@ config/          company.json, scraper.json (pipeline, selectors, defaultLocatio
 scraper/         main.py (run), sources.py (source types + runner), parse.py, fetch.py,
                  self_healing.py, validate.py, api.py, ...
 tests/           test_sources.py, test_config_pipeline.py, ...
-docs/            GitHub Pages preview, jobs.md
+docs/            jobs.md, company.json (written by each real run, readable on GitHub)
 .github/
   workflows/     scrape.yml, tests.yml, automation-health-summary.yml,
                  job-deep-validate.yml, job-recovery-from-disaster.yml

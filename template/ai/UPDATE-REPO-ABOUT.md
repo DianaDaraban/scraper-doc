@@ -2,8 +2,7 @@
 
 `gh repo create` does NOT set any of this. Skipping it is not cosmetic --
 the consistency tests hit the GitHub API in CI and FAIL on the very first
-push if these are missing (test_topics.py, test_repo.py "GitHub Pages URL
-set in About").
+push if the topics are missing (test_topics.py).
 
 ## Description
 Scraper automat pentru locurile de muncă {{COMPANY_NAME}} (CIF: {{CIF}}) — extrage de pe {{CAREER_URL}}, validează via ANAF și publică pe peviitor.ro
@@ -12,15 +11,11 @@ Scraper automat pentru locurile de muncă {{COMPANY_NAME}} (CIF: {{CIF}}) — ex
 - job-seeker-ro-spider
 - peviitor-ro
 
-## Homepage (About > Website) + GitHub Pages
-Required by `tests/consistency/test_repo.py` ("must have GitHub Pages URL
-set in About"). Set the homepage AND actually enable Pages -- setting only
-the homepage field leaves the URL 404ing:
+## Topics and description
+No GitHub Pages site and no homepage URL.
 ```
 gh repo edit <owner>/<repo> --add-topic job-seeker-ro-spider --add-topic peviitor-ro \
-  --homepage "https://<owner-lowercase>.github.io/<repo>/" \
   --description "Scraper pentru {{COMPANY_NAME}} - peViitor.ro"
-gh api -X POST repos/<owner>/<repo>/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/docs"
 ```
 
 ## Workflow file

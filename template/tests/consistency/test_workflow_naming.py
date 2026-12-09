@@ -1,13 +1,5 @@
-"""Consistency tests for .github/workflows/ naming, and cross-checking that
-docs/index.html never links to a workflow file that doesn't actually exist.
-
-Mirrors the JS template's tests/consistency/workflow-naming.test.js, plus one
-check the JS version doesn't have: the actual bug that motivated writing this
-in the first place (docs/index.html referencing job-seeker-ro-spider.yml /
-automation-testing.yml -- workflow names from the JS template -- when this
-repo's real files are scrape.yml / tests.yml) would have been caught
-immediately by a naming-convention test that cross-references real files.
-"""
+"""Consistency tests for .github/workflows/ naming, plus a check that company.json's
+scraperFile points to a workflow file that actually exists."""
 
 from __future__ import annotations
 
@@ -16,7 +8,6 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
-INDEX_HTML = ROOT / "docs" / "index.html"
 
 _WORKFLOW_LINK_RX = re.compile(r"actions/workflows/([a-zA-Z0-9_.-]+\.yml)")
 
@@ -38,17 +29,10 @@ def test_no_generic_test_yml():
         "workflow files should be named for what they do, not a generic 'test.yml'"
 
 
-def test_docs_index_html_never_links_a_nonexistent_workflow():
-    if not INDEX_HTML.exists():
-        import pytest
-        pytest.skip("docs/index.html not present")
-
-    html = INDEX_HTML.read_text(encoding="utf-8")
-    referenced = set(_WORKFLOW_LINK_RX.findall(html))
-    existing = set(_workflow_files())
-
-    missing = referenced - existing
-    assert not missing, (
-        f"docs/index.html links to workflow(s) that don't exist in "
-        f".github/workflows/: {sorted(missing)} (actual files: {sorted(existing)})"
-    )
+def test_company_scraper_file_points_to_an_existing_workflow():
+    import json
+    company = json.loads((ROOT / "config" / "company.json").read_text(encoding="utf-8"))
+    match = _WORKFLOW_LINK_RX.search(company.get("scraperFile", ""))
+    assert match, "config/company.json scraperFile must link to .../actions/workflows/<file>.yml"
+    assert match.group(1) in _workflow_files(), \
+        f"scraperFile links to {match.group(1)}, which is not in .github/workflows/"

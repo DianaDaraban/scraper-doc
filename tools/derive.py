@@ -126,7 +126,7 @@ def main() -> None:
     print(f"  create the PUBLIC repo {o}/{r} on GitHub, then: git init -b main && git add -A && "
           f"git commit -m 'feat: initial scraper' && git remote add origin https://github.com/{o}/{r}.git && "
           "git push -u origin main")
-    print("  topics: job-seeker-ro-spider, peviitor-ro; GitHub Pages: branch main, folder /docs")
+    print("  topics: job-seeker-ro-spider, peviitor-ro (no GitHub Pages)")
 
 
 if __name__ == "__main__":

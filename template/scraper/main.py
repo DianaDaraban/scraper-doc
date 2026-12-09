@@ -248,7 +248,7 @@ def _to_job_model(raw: dict, cif: str, company_name: str) -> dict:
 
 
 def _write_docs(company_name: str, cif: str, address: str, jobs: list[dict]) -> None:
-    """docs/jobs.md + docs/company.json -- the GitHub Pages source for this repo."""
+    """docs/jobs.md + docs/company.json -- the last run's jobs, readable on GitHub."""
     docs_company_data = {
         "id": cif,
         "company": company_name,

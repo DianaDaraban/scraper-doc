@@ -13,3 +13,4 @@
 - Salary kept exactly as the page writes it ("1-7300", "1 - 7300 RON").
 - Post-scrape check against `/v1/scraper/jobs/?cif=`.
 - Self-contained workflows (scrape, tests with an HTML report artifact, weekly health summary).
+- No GitHub Pages site: `docs/` keeps only `jobs.md` and `company.json`, readable on GitHub.
