@@ -9,6 +9,7 @@
 | Topic | Rule |
 |---|---|
 | What is scraped | **Only the company's own careers pages.** No ANOFM, eJobs, BestJobs or other platform: aggregation and search are the platform's job. Existing individual scrapers on platforms are deleted. |
+| Group careers portal | The careers portal of the group a company belongs to, filtered to that company, counts as its own careers page (e.g. Carmistin for AVIROM POULTRY TWO, Mercedes-Benz for STAR ASSEMBLY). |
 | Stale jobs | The scraper deletes the jobs that disappeared from its page. |
 | Location | Remote job → `["România"]`. On-site job → the city in the job, otherwise the company seat. |
 | Salary | Kept exactly as the page writes it (`1-7300` stays `1-7300`). |
