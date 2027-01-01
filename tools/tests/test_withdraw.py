@@ -59,6 +59,7 @@ def test_delete_without_repo_is_refused():
 def test_plan_is_well_formed():
     import json
     plan = json.loads(w.PLAN.read_text(encoding="utf-8"))["scrapers"]
-    assert len(plan) == 47 and len({e["repo"] for e in plan}) == 47
+    assert len(plan) == 48 and len({e["repo"] for e in plan}) == 48
+    assert [e.get("batch", 1) for e in plan].count(3) == 1  # SOLO FINTECH (robots.txt)
     for e in plan:
         assert e["cif"].isdigit() and 2 <= len(e["cif"]) <= 13 and e["hosts"]
