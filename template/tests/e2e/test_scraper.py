@@ -53,7 +53,11 @@ def test_each_configured_source_finds_jobs_on_the_real_site(spec):
         jobs = scrape_careers()
     elif spec["type"] == "site":
         from scraper import site
-        jobs = site.fetch_jobs(spec)
+        jobs = site.fetch_jobs(spec)  # a page it no longer understands raises SourceError
+        if not jobs:
+            # Contract: site.py returns [] only when the page clearly says there is no opening
+            # (e.g. a group portal with no job at this company right now). Not a failure.
+            pytest.skip("the site has no opening for this company right now")
     else:
         jobs = sources.persistent_jobs(spec)
     assert jobs, f"expected at least one job from the {spec['type']} source ({url})"
