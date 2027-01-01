@@ -89,7 +89,7 @@ def withdraw(entry: dict, delete: bool, call=http, out=print) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--repo", action="append", help="only this scraper (repeatable)")
-    ap.add_argument("--batch", type=int, help="only the scrapers of this batch (1 = first 31, 2 = found on 2027-01-01, 3 = blocked by robots.txt, 4 = TAROM director selections, 5 = GTS ANOFM jobs, 6 = ANABEL under CIF 07024406)")
+    ap.add_argument("--batch", type=int, help="only the scrapers of this batch (1 = first 31, 2 = found on 2027-01-01, 3 = blocked by robots.txt, 4 = TAROM director selections, 5 = GTS ANOFM jobs, 6 = ANABEL under CIF 07024406, 7 = Hendrickson ANOFM jobs)")
     ap.add_argument("--delete", action="store_true", help="really delete (default: list only)")
     args = ap.parse_args(argv)
     plan = json.loads(PLAN.read_text(encoding="utf-8"))["scrapers"]
