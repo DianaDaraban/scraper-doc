@@ -80,6 +80,7 @@ CIF …"` zero jobs, `400` invalid CIF. (`/v1/search/` ignores `cif`.)
 |---|---|
 | Careers page with job cards | individual scraper, `careers` |
 | Careers page that only asks for CVs, roles named | individual scraper, `persistent` |
+| Careers page that only asks for CVs and names **no** role | no individual scraper: there is no job to show (record it in `examples/README.md`, "Checked, no scraper") |
 | Jobs in the index from a general scraper | does not block: look for the careers page anyway |
 | No careers page | no individual scraper; jobs, if any, come from the general scrapers |
 | No careers page and nothing found anywhere | `shouldScrape: false` ✋ |

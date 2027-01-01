@@ -32,6 +32,14 @@ Repository of each: `https://github.com/peviitor-scrapers/<folder>-python-scrape
 | SOLO FINTECH SRL (44884006) | its only source, `/api/*`, is disallowed by robots.txt |
 | HIDROELECTRICA SA – SH Cluj (13346961) | hidroelectrica.ro does not answer GitHub Actions; no manual runs |
 
+## Checked, no scraper
+
+Looked at, and deliberately not built. Check again only if the careers page changes.
+
+| Company | CIF | Why (date) |
+|---|---|---|
+| COMELECTRO IMPORT EXPORT SRL (paletiambalaje.ro) | 1301796 | /cariera/ only asks for a CV and names no role (2027-01-01) |
+
 ## To do
 
 | Company | What |

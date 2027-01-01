@@ -59,6 +59,7 @@ already in the index **and their exact URLs** (a migration must keep them).
 | The careers page… | Source | Closest example in `examples/` |
 |---|---|---|
 | lists job cards with links | `careers` (no code) | — (template default) |
+| only asks for CVs and names **no** role | **no scraper** (record it in the registry) | — |
 | only asks for CVs and names roles in its text | `persistent` (no code) | `gt-ground-engineering-construction-services-srl` |
 | WordPress page, jobs in tabs / headings, read through `wp-json` | `site` | `mara-logistics-quality-srl` (Elementor tabs), `anabel-international-srl` (h4 list), `spiact-craiova-sa` (h1 list) |
 | WPBakery tabs on the page | `site` | `alero-hylt-srl` |
