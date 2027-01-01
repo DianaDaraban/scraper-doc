@@ -1,5 +1,5 @@
 {
-  "_about": "Individual scrapers that read a platform instead of the company's own careers page (coordinator decision 2026-12-09: only own careers pages). For each: the CIF and the hosts its jobs came from. tools/withdraw.py removes from the index only this CIF's jobs whose URL is on these hosts. Batch 2 (2027-01-01): 16 more repos found on GitHub that were not in the local folder. Batch 3 (2027-01-01): retired because their only source is blocked by the company's robots.txt (SOLO FINTECH: /api/* disallowed). Batch 4 (2027-01-01): TAROM keeps its scraper, but the OUG 109/2011 director / board selections on www.tarom.ro are not jobs for peviitor (decision 2027-01-01); only those are withdrawn.",
+  "_about": "Individual scrapers that read a platform instead of the company's own careers page (coordinator decision 2026-12-09: only own careers pages). For each: the CIF and the hosts its jobs came from. tools/withdraw.py removes from the index only this CIF's jobs whose URL is on these hosts. Batch 2 (2027-01-01): 16 more repos found on GitHub that were not in the local folder. Batch 3 (2027-01-01): retired because their only source is blocked by the company's robots.txt (SOLO FINTECH: /api/* disallowed). Batch 4 (2027-01-01): TAROM keeps its scraper, but the OUG 109/2011 director / board selections on www.tarom.ro are not jobs for peviitor (decision 2027-01-01); only those are withdrawn. Batch 5 (2027-01-01): GTS TELECOM keeps its scraper on gts.ro; only its ANOFM jobs are withdrawn (only own careers pages).",
   "scrapers": [
     {
       "repo": "3m-pat-pan-concept-srl-python-scraper",
@@ -369,6 +369,14 @@
         "www.tarom.ro"
       ],
       "batch": 4
+    },
+    {
+      "repo": "gts-telecom-srl-python-scraper",
+      "cif": "4419886",
+      "hosts": [
+        "mediere.anofm.ro"
+      ],
+      "batch": 5
     }
   ]
 }
