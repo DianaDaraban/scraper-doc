@@ -32,6 +32,12 @@ KEEP_AS_IS = {"PLACEHOLDER", "TOKEN"}  # used in prose/tests about placeholders 
 SOURCE_TYPES = {"careers", "persistent", "site"}  # only the company's own careers pages
 
 
+def _site_prefix(a: dict) -> str:
+    """The job-URL prefix of a single "site" source (its jobs may live outside the careers page)."""
+    prefixes = [src.get("ownPrefix", "") for src in a.get("pipeline", []) if src.get("type") == "site"]
+    return prefixes[0] if len(prefixes) == 1 else ""
+
+
 def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
@@ -68,7 +74,7 @@ def mapping(a: dict) -> dict[str, str]:
         "CIF": str(a["cif"]), "WEBSITE_URL": a.get("website", ""), "CAREER_URL": a.get("career", ""),
         "SITEMAP_URL": c.get("sitemap", ""),
         # prefix of the company's own job URLs; the careers page itself when there is no other
-        "JOB_URL_PREFIX": c.get("jobUrlPrefix") or a.get("career", ""),
+        "JOB_URL_PREFIX": c.get("jobUrlPrefix") or _site_prefix(a) or a.get("career", ""),
         "DEFAULT_CITY": a["city"],
         "SELECTOR_JOB_ARTICLE": sel.get("jobArticle", ""), "SELECTOR_JOB_TITLE": sel.get("jobTitle", ""),
         "SELECTOR_JOB_META": sel.get("jobMeta", ""),
