@@ -49,7 +49,13 @@ def test_each_configured_source_finds_jobs_on_the_real_site(spec):
     if not host or not _reachable(host):
         pytest.skip(f"{host or url} not reachable")
 
-    jobs = scrape_careers() if spec["type"] == "careers" else sources.persistent_jobs(spec)
+    if spec["type"] == "careers":
+        jobs = scrape_careers()
+    elif spec["type"] == "site":
+        from scraper import site
+        jobs = site.fetch_jobs(spec)
+    else:
+        jobs = sources.persistent_jobs(spec)
     assert jobs, f"expected at least one job from the {spec['type']} source ({url})"
 
     urls = {j["url"] for j in jobs}

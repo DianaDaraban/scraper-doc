@@ -35,6 +35,11 @@ A scraper is a list of sources in `config/scraper.json` → `pipeline`. No `pipe
 |---|---|---|
 | `careers` | the careers page lists job cards | the job's own link, or `careers#slug` |
 | `persistent` | the careers page only asks for CVs and names the roles in its text | `page#role-slug` |
+| `site` | the careers page needs its own code (WordPress API, JSON-LD, a group portal's API) | whatever the page uses; `ownPrefix` says which URLs are this source's |
+
+`site`: the company-specific code lives in one file, `scraper/site.py` (`fetch_jobs(spec)`), under
+the same contract as the other sources. Everything else (validation, upload, deletion, checks) stays
+template code.
 
 `persistent`: each role keeps `evidence`, the exact phrase from the page (diacritics and case do
 not matter). A role whose phrase is gone is deleted as stale. If no phrase is left at all, the page

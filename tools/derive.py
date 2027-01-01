@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
 PLACEHOLDER = re.compile(r"\{\{([A-Z_]+)\}\}")
 KEEP_AS_IS = {"PLACEHOLDER", "TOKEN"}  # used in prose/tests about placeholders themselves
-SOURCE_TYPES = {"careers", "persistent"}  # only the company's own careers pages
+SOURCE_TYPES = {"careers", "persistent", "site"}  # only the company's own careers pages
 
 
 def slugify(text: str) -> str:
@@ -47,10 +47,12 @@ def check(a: dict) -> list[str]:
     for k in kinds:
         if k not in SOURCE_TYPES:
             problems.append(f"unknown source type {k!r}: only the company's own careers pages "
-                            "(careers, persistent) are scraped")
+                            "(careers, persistent, site) are scraped")
     if "careers" in kinds and not a.get("career"):
         problems.append("a 'careers' source needs 'career' (the careers page URL)")
     for s in a.get("pipeline", []):
+        if s.get("type") == "site" and not (s.get("url") and s.get("ownPrefix")):
+            problems.append("a 'site' source needs 'url' and 'ownPrefix'")
         if s.get("type") == "persistent" and not s.get("url"):
             problems.append(f"a '{s['type']}' source needs 'url'")
         if s.get("type") == "persistent" and not s.get("roles"):

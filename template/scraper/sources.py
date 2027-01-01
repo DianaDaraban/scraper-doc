@@ -2,7 +2,8 @@
 
     "pipeline": [
       {"type": "careers"},                                   # own careers page with job cards
-      {"type": "persistent", "url": "...", "roles": [...]}   # own careers page that asks for CVs
+      {"type": "persistent", "url": "...", "roles": [...]},  # own careers page that asks for CVs
+      {"type": "site", "url": "...", "ownPrefix": "..."}     # own careers page read by scraper/site.py
     ]
 
 Only the company's OWN careers pages are scraped. Platforms (ANOFM, eJobs, BestJobs...) are
@@ -119,8 +120,11 @@ def run_sources(cif: str, careers_runner, careers_prefix: str) -> list[SourceRes
                     raise SourceError("careers: 0 jobs (a broken selector is likelier than no jobs)")
             elif kind == "persistent":
                 jobs = persistent_jobs(spec)
+            elif kind == "site":
+                from . import site  # late import: site.py imports SourceError from here
+                jobs = site.fetch_jobs(spec)
             else:
-                raise SourceError(f"unknown source type {kind!r} (only careers and persistent)")
+                raise SourceError(f"unknown source type {kind!r} (only careers, persistent and site)")
             results.append(SourceResult(kind, _prefix(spec, careers_prefix), jobs))
             log.info("source %-10s ok: %d job(s)", kind, len(jobs))
         except Exception as exc:  # noqa: BLE001 - one source must not stop the others

@@ -139,7 +139,7 @@ def test_every_source_failing_writes_nothing(monkeypatch, world):
 
 def test_platform_sources_are_refused(monkeypatch, world):
     monkeypatch.setitem(main.scraper, "pipeline", [{"type": "platform", "url": "https://www.ejobs.ro/x"}])
-    with pytest.raises(CanaryError, match="only careers and persistent"):
+    with pytest.raises(CanaryError, match="only careers, persistent and site"):
         main.run()
     assert world["upserts"] == [] and world["deleted"] == []
 
@@ -150,3 +150,19 @@ def test_post_scrape_check_fails_when_the_index_does_not_show_the_upload(monkeyp
     monkeypatch.setattr(api, "upsert_jobs", lambda jobs: None)  # API swallowed the upload
     with pytest.raises(RuntimeError, match="post-scrape check"):
         main.run()
+
+
+def test_site_source_uploads_its_jobs_and_deletes_only_under_its_prefix(monkeypatch, world):
+    from scraper import site
+    prefix = "https://firma.example.ro/wp-cariere/"
+    monkeypatch.setitem(main.scraper, "pipeline", [{"type": "site", "url": prefix, "ownPrefix": prefix}])
+    monkeypatch.setattr(site, "fetch_jobs", lambda spec: [{"url": f"{prefix}#sudor", "title": "Sudor"}])
+    assert main.run() == 1
+    assert world["deleted"] == []  # old jobs are under other prefixes: untouched
+
+
+def test_unwritten_site_source_is_a_failure_not_zero_jobs(monkeypatch, world):
+    monkeypatch.setitem(main.scraper, "pipeline", [{"type": "site", "url": CAREERS, "ownPrefix": CAREERS}])
+    with pytest.raises(CanaryError, match="every source failed"):
+        main.run()
+    assert world["deleted"] == []  # the careers-prefix job in the index is kept

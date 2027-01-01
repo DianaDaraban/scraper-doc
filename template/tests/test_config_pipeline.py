@@ -11,7 +11,7 @@ TEMPLATE = "{{" in CONFIG.get("ownJobUrlPrefix", "")
 
 
 def test_known_source_types_only():
-    assert {s.get("type") for s in PIPELINE} <= {"careers", "persistent"}
+    assert {s.get("type") for s in PIPELINE} <= {"careers", "persistent", "site"}
 
 
 def test_every_source_type_at_most_once():
@@ -31,3 +31,8 @@ def test_careers_source_has_its_settings():
     if TEMPLATE or not any(s["type"] == "careers" for s in PIPELINE):
         pytest.skip("no careers source here (or the template itself)")
     assert CONFIG["sources"].get("listing") or CONFIG["sources"].get("sitemap")
+
+
+@pytest.mark.parametrize("spec", [s for s in PIPELINE if s.get("type") == "site"])
+def test_site_source_has_its_page_and_prefix(spec):
+    assert spec.get("url", "").startswith("https://") and spec.get("ownPrefix", "").startswith("https://")
