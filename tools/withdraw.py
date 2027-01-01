@@ -89,6 +89,7 @@ def withdraw(entry: dict, delete: bool, call=http, out=print) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--repo", action="append", help="only this scraper (repeatable)")
+    ap.add_argument("--batch", type=int, help="only the scrapers of this batch (1 = first 31, 2 = found on 2027-01-01)")
     ap.add_argument("--delete", action="store_true", help="really delete (default: list only)")
     args = ap.parse_args(argv)
     plan = json.loads(PLAN.read_text(encoding="utf-8"))["scrapers"]
@@ -98,8 +99,10 @@ def main(argv=None) -> int:
             print(f"not in the plan: {', '.join(sorted(unknown))}")
             return 2
         plan = [e for e in plan if e["repo"] in args.repo]
-    if args.delete and not args.repo:
-        print("--delete needs --repo: retire scrapers one at a time, after stopping each one.")
+    if args.batch:
+        plan = [e for e in plan if e.get("batch", 1) == args.batch]
+    if args.delete and not args.repo and not args.batch:
+        print("--delete needs --repo or --batch: retire only scrapers you have already stopped.")
         return 2
     print("DELETE MODE" if args.delete else "DRY RUN: nothing is deleted")
     left = 0
