@@ -1,0 +1,12 @@
+{
+  "company": "ANABEL INTERNATIONAL SRL",
+  "brand": "ANABEL INTERNATIONAL",
+  "cif": "7024406",
+  "website": "https://anabel-knitwear.com",
+  "career": "https://anabel-knitwear.com/careers/",
+  "city": "Oradea",
+  "owner": "peviitor-scrapers",
+  "repo": "anabel-international-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://anabel-knitwear.com/careers/", "ownPrefix": "https://anabel-knitwear.com/careers/#"}]
+}

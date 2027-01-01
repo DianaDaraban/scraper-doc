@@ -11,10 +11,16 @@ answers.json (the factory writes it; a human can too):
   "owner": "peviitor-scrapers", "repo": "firma-srl-python-scraper",
   "pipeline": [{"type": "careers"}],
   "careers": {"sitemap": "", "jobUrlPrefix": "", "selectors": {"jobArticle": "", "jobTitle": "", "jobMeta": ""}},
-  "staleJobDeletion": true
+  "staleJobDeletion": true,
+  "dependencies": ["pypdf>=4.0"]             # optional: extra packages a site.py needs
 }
 Only a "careers" source needs the "careers" block. Nothing is pushed or published: the script
 prints the commands a human runs afterwards.
+
+If the folder of answers.json also holds site.py, test_site.py or fixtures/ (as every folder of
+examples/ does), they are copied in: scraper/site.py, tests/test_site.py, tests/fixtures/.
+So `python tools/derive.py examples/<company>/answers.json ../<repo>` rebuilds that company's
+whole repository.
 """
 
 from __future__ import annotations
@@ -82,7 +88,7 @@ def mapping(a: dict) -> dict[str, str]:
     }
 
 
-def derive(a: dict, out: Path) -> None:
+def derive(a: dict, out: Path, company_dir: Path | None = None) -> None:
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} exists and is not empty")
     shutil.copytree(TEMPLATE, out, dirs_exist_ok=True,
@@ -108,8 +114,24 @@ def derive(a: dict, out: Path) -> None:
     cfg_path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     py = out / "pyproject.toml"
-    py.write_text(re.sub(r'^name = ".*"$', f'name = "{slugify(a["repo"])}"',
-                         py.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+    text = re.sub(r'^name = ".*"$', f'name = "{slugify(a["repo"])}"',
+                  py.read_text(encoding="utf-8"), flags=re.M)
+    extra = [d for d in a.get("dependencies", []) if d]
+    if extra:
+        text = text.replace('    "playwright>=1.40",\n]', '    "playwright>=1.40",\n'
+                            + "".join(f'    "{d}",\n' for d in extra) + "]", 1)
+        req = out / "requirements.txt"
+        req.write_text(req.read_text(encoding="utf-8").rstrip("\n") + "\n"
+                       + "".join(f"{d}\n" for d in extra), encoding="utf-8")
+    py.write_text(text, encoding="utf-8")
+
+    if company_dir is not None:  # the company's own code, kept next to its answers.json
+        for name, dest in (("site.py", out / "scraper" / "site.py"),
+                           ("test_site.py", out / "tests" / "test_site.py")):
+            if (company_dir / name).is_file():
+                shutil.copyfile(company_dir / name, dest)
+        if (company_dir / "fixtures").is_dir():
+            shutil.copytree(company_dir / "fixtures", out / "tests" / "fixtures", dirs_exist_ok=True)
 
     left = sorted({m.group(1) for p in out.rglob("*") if p.is_file()
                    for m in PLACEHOLDER.finditer(p.read_text(encoding="utf-8", errors="ignore"))
@@ -121,12 +143,13 @@ def derive(a: dict, out: Path) -> None:
 def main() -> None:
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    answers = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    answers_path = Path(sys.argv[1])
+    answers = json.loads(answers_path.read_text(encoding="utf-8"))
     problems = check(answers)
     if problems:
         raise SystemExit("Nothing was done:\n- " + "\n- ".join(problems))
     out = Path(sys.argv[2])
-    derive(answers, out)
+    derive(answers, out, answers_path.resolve().parent)
     o, r = answers["owner"], answers["repo"]
     print(f"Derived into {out}. Sources: {', '.join(s['type'] for s in answers['pipeline'])}.")
     print("Next, by a human:")

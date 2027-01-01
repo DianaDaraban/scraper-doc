@@ -1,0 +1,12 @@
+{
+  "company": "MARA LOGISTICS QUALITY S.R.L.",
+  "brand": "MARA Logistics",
+  "cif": "26214199",
+  "website": "https://maralogistics.ro",
+  "career": "https://maralogistics.ro/pozitii-disponibile/",
+  "city": "Cernica",
+  "owner": "peviitor-scrapers",
+  "repo": "mara-logistics-quality-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://maralogistics.ro/pozitii-disponibile/", "ownPrefix": "https://maralogistics.ro/pozitii-disponibile/#"}]
+}

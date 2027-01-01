@@ -1,0 +1,12 @@
+{
+  "company": "HENDRICKSON ROMANIA SRL",
+  "brand": "Hendrickson",
+  "cif": "10405877",
+  "website": "https://www.hendrickson-intl.com",
+  "career": "https://www.hendrickson-intl.com/en-eu/work-for-us/europe-job-pages/work-for-us-romania",
+  "city": "Sibiu",
+  "owner": "peviitor-scrapers",
+  "repo": "hendrickson-romania-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://www.hendrickson-intl.com/en-eu/work-for-us/europe-job-pages/work-for-us-romania", "ownPrefix": "https://www.hendrickson-intl.com/en-eu/"}]
+}

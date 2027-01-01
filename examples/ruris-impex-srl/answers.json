@@ -1,0 +1,12 @@
+{
+  "company": "RURIS IMPEX SRL",
+  "brand": "RURIS",
+  "cif": "5045437",
+  "website": "https://www.ruris.ro",
+  "career": "https://www.ruris.ro/cariere/",
+  "city": "Craiova",
+  "owner": "peviitor-scrapers",
+  "repo": "ruris-impex-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://www.ruris.ro/cariere/", "ownPrefix": "https://www.ruris.ro/cariere/#"}]
+}

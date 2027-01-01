@@ -1,0 +1,12 @@
+{
+  "company": "E-VORTECH HOLDINGS S.R.L.",
+  "brand": "E-VORTECH",
+  "cif": "52284673",
+  "website": "https://www.e-vortech.com",
+  "career": "https://www.e-vortech.com/career",
+  "city": "București",
+  "owner": "peviitor-scrapers",
+  "repo": "e-vortech-holdings-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://www.e-vortech.com/career", "ownPrefix": "https://www.e-vortech.com/career#"}]
+}

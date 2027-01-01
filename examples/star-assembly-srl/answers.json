@@ -1,0 +1,12 @@
+{
+  "company": "STAR ASSEMBLY SRL",
+  "brand": "Star Assembly (Mercedes-Benz)",
+  "cif": "31875758",
+  "website": "https://jobs.mercedes-benz.com",
+  "career": "https://jobs.mercedes-benz.com/",
+  "city": "Sebeș",
+  "owner": "peviitor-scrapers",
+  "repo": "star-assembly-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://jobs.api.mercedes-benz.com/search", "ownPrefix": "https://jobs.mercedes-benz.com/"}]
+}

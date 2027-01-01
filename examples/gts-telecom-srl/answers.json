@@ -1,0 +1,12 @@
+{
+  "company": "GTS TELECOM SRL",
+  "brand": "GTS",
+  "cif": "4419886",
+  "website": "https://www.gts.ro",
+  "career": "https://www.gts.ro/ro/roluri-disponibile",
+  "city": "București",
+  "owner": "peviitor-scrapers",
+  "repo": "gts-telecom-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://www.gts.ro/ro/roluri-disponibile", "ownPrefix": "https://www.gts.ro/ro/jobs/"}]
+}

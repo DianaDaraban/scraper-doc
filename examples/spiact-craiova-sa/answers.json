@@ -1,0 +1,12 @@
+{
+  "company": "SPIACT CRAIOVA S.A.",
+  "brand": "SPIACT",
+  "cif": "14452049",
+  "website": "https://spiact.ro",
+  "career": "https://spiact.ro/angajari/",
+  "city": "Craiova",
+  "owner": "peviitor-scrapers",
+  "repo": "spiact-craiova-sa-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://spiact.ro/angajari/", "ownPrefix": "https://spiact.ro/angajari/"}]
+}

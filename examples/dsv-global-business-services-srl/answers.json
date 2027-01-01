@@ -1,0 +1,12 @@
+{
+  "company": "DSV GLOBAL BUSINESS SERVICES S.R.L.",
+  "brand": "DSV GBS",
+  "cif": "27335130",
+  "website": "https://www.dsv.com",
+  "career": "https://www.dsv.com/en/careers/job-search?query=&location=Romania",
+  "city": "București",
+  "owner": "peviitor-scrapers",
+  "repo": "dsv-global-business-services-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://www.dsv.com/en/careers/job-search?query=&location=Romania", "ownPrefix": "https://www.dsv.com/en/careers/job-search/joboffer/"}]
+}

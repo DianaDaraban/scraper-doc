@@ -1,0 +1,21 @@
+{
+  "company": "COMPANIA NATIONALA DE TRANSPORTURI AERIENE ROMANE TAROM SA",
+  "brand": "TAROM",
+  "cif": "477647",
+  "website": "https://www.tarom.ro",
+  "career": "https://www.tarom.ro/despre-noi/compania-tarom/cariere",
+  "city": "Otopeni",
+  "owner": "peviitor-scrapers",
+  "repo": "compania-nationala-de-transporturi-aeriene-romane-tarom-sa-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [
+    {
+      "type": "site",
+      "url": "https://www.tarom.ro/despre-noi/compania-tarom/cariere",
+      "ownPrefix": "https://new-api.tarom.ro/assets/pdf/"
+    }
+  ],
+  "dependencies": [
+    "pypdf>=4.0"
+  ]
+}

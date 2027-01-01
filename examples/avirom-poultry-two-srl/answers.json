@@ -1,0 +1,12 @@
+{
+  "company": "AVIROM POULTRY TWO S.R.L.",
+  "brand": "Carmistin (Avirom Poultry Two)",
+  "cif": "44107883",
+  "website": "https://cariere.carmistin.ro",
+  "career": "https://cariere.carmistin.ro/jobs/",
+  "city": "Frâncești",
+  "owner": "peviitor-scrapers",
+  "repo": "avirom-poultry-two-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://cariere.carmistin.ro/jobs/", "ownPrefix": "https://cariere.carmistin.ro/jobs/"}]
+}

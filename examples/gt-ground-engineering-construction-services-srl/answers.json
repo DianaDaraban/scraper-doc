@@ -1,0 +1,31 @@
+{
+  "company": "GT GROUND ENGINEERING & CONSTRUCTION SERVICES SRL",
+  "brand": "GT Ground Engineering",
+  "cif": "27759232",
+  "website": "https://gtengineering.ro",
+  "career": "https://gtengineering.ro/ro/alatura-te-echipei",
+  "city": "București",
+  "owner": "peviitor-scrapers",
+  "repo": "gt-ground-engineering-construction-services-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [
+    {
+      "type": "persistent",
+      "url": "https://gtengineering.ro/ro/alatura-te-echipei",
+      "roles": [
+        {
+          "title": "Inginer în domeniul ingineriei civile și geotehnice",
+          "evidence": "domeniul ingineriei civile și geotehnice"
+        },
+        {
+          "title": "Operator",
+          "evidence": "operatorii"
+        },
+        {
+          "title": "Șef de echipă",
+          "evidence": "șefii de echipă"
+        }
+      ]
+    }
+  ]
+}

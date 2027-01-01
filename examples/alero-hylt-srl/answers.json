@@ -1,0 +1,12 @@
+{
+  "company": "ALERO HYLT S.R.L.",
+  "brand": "HyltMED",
+  "cif": "39040710",
+  "website": "https://hyltmed.ro",
+  "career": "https://hyltmed.ro/cariere/",
+  "city": "Craiova",
+  "owner": "peviitor-scrapers",
+  "repo": "alero-hylt-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://hyltmed.ro/cariere/", "ownPrefix": "https://hyltmed.ro/cariere/#"}]
+}

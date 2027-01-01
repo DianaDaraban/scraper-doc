@@ -17,6 +17,12 @@
 | Age of a job | No age limit (there is no 180-day rule). |
 | GitHub Pages | None. `docs/jobs.md` is readable directly on GitHub. |
 | Base | Self-healing selectors, canary, ANAF validation, live URL checks, dry run by default: kept. |
+| robots.txt / bot checks | Checked first. A disallowed only source means no scraper; a bot check is never bypassed (2027-01-01). |
+| Precision | A job goes on a CIF only when the page makes it clearly that company's (shared portals need a marker, e.g. DSV GBS, not Ayvens "LPSC"). |
+| CIF in the API | Exactly as the index stores it: never zero-padded (2027-01-01). |
+| Which announcements are jobs | Internal recruitments yes; OUG 109/2011 director and board selections no (2027-01-01). |
+| Where it runs | GitHub Actions only: a site that blocks Actions gets no scraper (2027-01-01). |
+| scraperFile | The repository URL; the scraper sends it with the company core on every real run (2027-01-01). |
 
 ## Sources
 
@@ -78,13 +84,17 @@ CIF …"` zero jobs, `400` invalid CIF. (`/v1/search/` ignores `cif`.)
 | No careers page | no individual scraper; jobs, if any, come from the general scrapers |
 | No careers page and nothing found anywhere | `shouldScrape: false` ✋ |
 
-✋ = done by a person in the admin panel. Scrapers and tools never write `scraperFile` or
-`shouldScrape`.
+✋ = done by a person in the admin panel. `shouldScrape` is only set there. `scraperFile` is sent
+by the scraper itself (the repository URL), because a save in the admin panel does not reach the index.
 
 ## New scraper, step by step
 
-1. Write `answers.json` (company, CIF, seat city, careers URL, `pipeline`, repo name).
-2. `python tools/derive.py answers.json ../<repo>` — refuses incomplete answers and leftover placeholders.
+The full procedure, with every rule and pitfall, is [chapter 22](22-scraper-factory-runbook.md).
+
+1. Write `examples/<company>/answers.json` (company, CIF, seat city, careers URL, `pipeline`, repo
+   name), plus `site.py` / `test_site.py` for a `site` source.
+2. `python tools/derive.py examples/<company>/answers.json ../<repo>` — refuses incomplete answers
+   and leftover placeholders, and copies the company's `site.py` and tests in.
 3. In the new folder: `pip install -e ".[dev]"`, `pytest -q`, `python -m scraper.main --dry-run`.
 4. Only after a good dry run: create the public repo in `peviitor-scrapers`, push, set the topics
    `job-seeker-ro-spider` and `peviitor-ro`. No GitHub Pages site.

@@ -1,0 +1,12 @@
+{
+  "company": "ALD AUTOMOTIVE SRL",
+  "brand": "Ayvens",
+  "cif": "17043227",
+  "website": "https://www.ayvens.com/ro-ro/",
+  "career": "https://www.ayvens.com/ro-ro/despre-noi/cariere/careers-overview",
+  "city": "București",
+  "owner": "peviitor-scrapers",
+  "repo": "ald-automotive-srl-python-scraper",
+  "staleJobDeletion": true,
+  "pipeline": [{"type": "site", "url": "https://www.ayvens.com/ro-ro/despre-noi/cariere/careers-overview", "ownPrefix": "https://ayvens.wd3.myworkdayjobs.com/AyvensCareers/job/"}]
+}
